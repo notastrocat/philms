@@ -1,0 +1,37 @@
+#!/bin/bash
+
+source api-key.sh
+export COLORTERM=truecolor
+
+# command to start the app...
+executable=$(ls | grep philms)
+
+build() {
+  build_err=$(go build -o philms 2>&1 | tee build.log; grep main.go build.log) 
+  rm build.log
+}
+
+if [[ $executable == "" ]]; then
+  echo "executable present: NO"
+  echo "building project..."
+  # build_err=$(go build -o philms 2>&1 | tee build.log; grep main.go build.log)
+  # rm build.log
+  build
+else
+  echo "executable present: YES ($executable)"
+
+  if [[ $1 == "rebuild" ]]; then
+    echo "Rebuilding the app."
+    rm $executable
+    build
+  fi
+fi
+
+if [[ $build_err == "" ]]; then
+  echo "no build errors encountered; running the application..."
+  ./philms -type $2
+else
+  echo "build errors encountered!!!..."
+  echo $build_err
+fi
+
